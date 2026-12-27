@@ -1,0 +1,30 @@
+{
+  "name": "nipple-boy",
+  "productName": "NIPPLE BOY",
+  "version": "1.0.0",
+  "description": "Дитъринг и ASCII art за снимки и видео",
+  "author": "NIPPLE BOY",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/engine.test.js",
+    "win": "electron-builder --win --x64",
+    "mac": "electron-builder --mac --arm64 --x64",
+    "linux": "electron-builder --linux AppImage"
+  },
+  "devDependencies": { "electron": "45.8.2", "electron-builder": "^26.0.0" },
+  "build": {
+    "appId": "app.nippleboy.desktop",
+    "files": ["index.html", "style.css", "js/**", "fonts/**", "vendor/**", "desktop/**"],
+    "electronLanguages": ["bg", "en-US"],
+    "compression": "maximum",
+    "publish": null,
+    "icon": "desktop/icon.png",
+    "win": { "target": "nsis", "signAndEditExecutable": true },
+    "nsis": { "include": "desktop/installer.nsh", "installerLanguages": ["bg_BG", "en_US"], "oneClick": true, "perMachine": false, "artifactName": "NIPPLE-BOY-Setup.${ext}", "createDesktopShortcut": true },
+    "mac": { "target": "zip", "category": "public.app-category.graphics-design", "identity": null, "artifactName": "NIPPLE-BOY-Mac-${arch}.zip" },
+    "linux": { "target": "AppImage", "category": "Graphics", "artifactName": "NIPPLE-BOY.AppImage" }
+  }
+}

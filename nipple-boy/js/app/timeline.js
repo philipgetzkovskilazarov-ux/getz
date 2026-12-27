@@ -1,7 +1,7 @@
 /* Възпроизвеждане, превъртане и времева линия с ключови кадри */
 'use strict';
 (() => {
-const Z = globalThis.Zarno, A = Z.app, { clamp } = Z, { $, el } = A;
+const Z = globalThis.NB, A = Z.app, { clamp } = Z, { $, el } = A;
 let last = 0, sel = null;
 async function loop() {
   while (A.playing) {

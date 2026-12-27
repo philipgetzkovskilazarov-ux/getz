@@ -3,20 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Зърно: дитъринг за изображения и видео</title>
+<title>NIPPLE BOY</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; font-src 'self'">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1><canvas id="logo" width="118" height="30" role="img" aria-label="Зърно"></canvas></h1>
+  <h1><canvas id="logo" width="196" height="26" role="img" aria-label="NIPPLE BOY"></canvas></h1>
   <button id="open" class="main">Отвори снимка или видео</button>
   <button id="undo" title="Ctrl+Z">Отмени</button>
   <button id="redo" title="Ctrl+Shift+Z">Върни</button>
   <span class="gap"></span>
-  <span class="adv"><button id="loadP">Зареди проект</button> <button id="saveP">Запази проект</button> <button id="export">Експорт</button></span>
+  <span class="adv"><button id="preset">+ Пресет</button> <button id="loadP">Зареди проект</button> <button id="saveP">Запази проект</button> <button id="export">Експорт</button></span>
   <div class="seg" role="group" aria-label="Режим"><button id="m-basic">Основен</button><button id="m-advanced">Разширен</button></div>
   <input type="file" id="file" accept="image/*,video/*" hidden>
-  <input type="file" id="pfile" accept=".json,.zarno" hidden>
+  <input type="file" id="prefile" accept=".nbpresets" hidden>
+  <input type="file" id="pfile" accept=".nboy,.zarno,.json" hidden>
 </header>
 <main>
   <section id="work" aria-label="Преглед">
@@ -48,6 +50,8 @@
     <h3>Текущ кадър</h3>
     <div class="grid"><button data-x="png">PNG</button><button data-x="jpg">JPG</button><button data-x="svg">SVG, всички цветове</button><button data-x="svgk">SVG, само най-тъмният цвят в черно</button></div>
     <p class="note">SVG съдържа чистия растер, без наслагваните ефекти.</p>
+    <h3 class="txtonly">Текст</h3>
+    <div class="grid txtonly"><button data-x="txt">TXT файл</button><button id="xcopy">Копирай текста</button></div>
     <h3>Анимация</h3>
     <div class="grid"><button data-x="mp4">MP4 видео</button><button data-x="seq">PNG поредица (ZIP)</button></div>
     <p class="note">Видеото се изнася без звук.</p>
@@ -55,8 +59,16 @@
   </div>
   <div id="exprun" hidden><progress id="prog" max="1" value="0"></progress><p id="progt"></p><button id="xcancel">Спри</button></div>
 </dialog>
+<dialog id="pdlg"><form id="pform">
+  <h2>Нов пресет</h2>
+  <label for="pname">Име</label><input type="text" id="pname" maxlength="40" autocomplete="off">
+  <p class="note">Запазва алгоритъма, цветовете, ефектите и движението. Съществуващо име се презаписва.</p>
+  <div class="grid"><button id="pok" class="main">Запази</button><button type="button" id="pcancel">Отказ</button></div>
+</form></dialog>
 <script src="vendor/mp4-muxer.js"></script>
+<script src="js/core/glyphs.js"></script>
 <script src="js/core/engine.js"></script>
+<script src="js/core/ascii.js"></script>
 <script src="js/core/effects.js"></script>
 <script src="js/core/pipeline.js"></script>
 <script src="js/app/state.js"></script>
@@ -65,6 +77,7 @@
 <script src="js/app/timeline.js"></script>
 <script src="js/app/files.js"></script>
 <script src="js/app/export.js"></script>
+<script src="js/app/presets.js"></script>
 <script src="js/app/panel-basic.js"></script>
 <script src="js/app/panel-advanced.js"></script>
 <script src="js/app/main.js"></script>

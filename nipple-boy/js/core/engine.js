@@ -1,5 +1,5 @@
-/* Зърно — ядро. Чисти функции без DOM: един и същ вход дава един и същ кадър. */
-(globalThis.ZarnoParts ??= []).push(function (G) {
+/* NIPPLE BOY — ядро. Чисти функции без DOM: един и същ вход дава един и същ кадър. */
+(globalThis.PARTS ??= []).push(function (G) {
 'use strict';
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -116,8 +116,8 @@ for (const n of [2, 4, 8, 16]) thr(O, 'bayer' + n, `Bayer ${n}×${n}`, mat(n), [
 const CL = [12,5,6,13,4,0,1,7,11,3,2,8,15,10,9,14];
 thr(O, 'cluster', 'Групирани точки 4×4', (x, y) => (CL[(y & 3) * 4 + (x & 3)] + .5) / 16, [AMT()]);
 thr(O, 'blue', 'Син шум', (x, y, p, c) => fract(blueNoise()[(y & 31) * 32 + (x & 31)] + c.ph), [AMT(), PH], { anim: 1 });
-thr(O, 'ign', 'Градиентен шум', (x, y, p, c) => fract(52.9829189 * fract(.06711056 * (x + 5.588238 * c.frame) + .00583715 * y)), [AMT()]);
-thr(O, 'white', 'Бял шум', (x, y, p, c) => hash(x, y, c.seed + c.frame), [AMT()]);
+thr(O, 'ign', 'Градиентен шум', (x, y, p, c) => fract(52.9829189 * fract(.06711056 * (x + 5.588238 * c.frame) + .00583715 * y)), [AMT()], { flick: 1 });
+thr(O, 'white', 'Бял шум', (x, y, p, c) => hash(x, y, c.seed + c.frame), [AMT()], { flick: 1 });
 
 const S = 'Шарки', pat = (id, n, T, params) => thr(S, id, n, T, [...params, AMT(), PH], { anim: 1, eq: 1 });
 pat('dots', 'Полутон: точки', (x, y, p, c) => { const [u, v] = rot(x, y, p, c); return (cosT(u + c.ph) + cosT(v)) / 2; }, [CELL(), ANG()]);
@@ -156,9 +156,9 @@ gl('xor', 'XOR мрежа', [P('mul', 'Мащаб', 1, 16, 2), AMT(), PH], { kin
 gl('sierp', 'Фрактал на Серпински', [P('mul', 'Мащаб', 1, 16, 1), AMT(), PH], { kind: 'thr', anim: 1, eq: 1, T: (x, y, p, c) => (((x + Math.floor(c.ph * 64)) * Math.round(p.mul)) & (y * Math.round(p.mul))) & 63 });
 gl('modmul', 'Счупен брояч', [P('mul', 'Множител', 1, 64, 7), P('modn', 'Модул', 5, 97, 31), AMT(), PH], { kind: 'thr', anim: 1, eq: 1, T: (x, y, p, c) => (x * y + x * Math.round(p.mul) + Math.floor(c.ph * p.modn)) % Math.round(p.modn) });
 gl('over', 'Препълване', [P('gain', 'Усилване на грешката', 100, 180, 125), SERP], { kind: 'diff', k: 'fs', wrap: 1 });
-gl('slip', 'Изместени редове', [P('amt', 'Изместване', 0, 100, 25), P('band', 'Височина на ивицата', 1, 60, 8), P('prob', 'Засегнати редове', 0, 100, 40), ...DIFF], { kind: 'diff', k: 'atk',
+gl('slip', 'Изместени редове', [P('amt', 'Изместване', 0, 100, 25), P('band', 'Височина на ивицата', 1, 60, 8), P('prob', 'Засегнати редове', 0, 100, 40), ...DIFF], { flick: 1, kind: 'diff', k: 'atk',
   pre: (d, w, h, p, c) => mapPixels(d, w, h, (x, y) => { const b = Math.floor(y / p.band); return [hash(b, 1, c.seed + c.frame) * 100 < p.prob ? x + (hash(b, 2, c.seed + c.frame) - .5) * w * p.amt / 100 : x, y]; }) });
-gl('blk', 'Разместени блокове', [P('amt', 'Изместване', 0, 100, 30), P('band', 'Размер на блока', 2, 80, 16), P('prob', 'Засегнати блокове', 0, 100, 30), ...DIFF], { kind: 'diff', k: 'fs',
+gl('blk', 'Разместени блокове', [P('amt', 'Изместване', 0, 100, 30), P('band', 'Размер на блока', 2, 80, 16), P('prob', 'Засегнати блокове', 0, 100, 30), ...DIFF], { flick: 1, kind: 'diff', k: 'fs',
   pre: (d, w, h, p, c) => mapPixels(d, w, h, (x, y) => { const a = Math.floor(x / p.band), b = Math.floor(y / p.band), s = c.seed + c.frame; return hash(a, b, s) * 100 < p.prob ? [x + (hash(a, b, s + 1) - .5) * w * p.amt / 100, y + (hash(a, b, s + 2) - .5) * h * p.amt / 200] : [x, y]; }) });
 gl('sort', 'Сортирани пиксели', [P('cut', 'Праг на яркост', 0, 100, 45), P('run', 'Най-дълга ивица', 4, 400, 120), P('vert', 'Вертикално', 0, 1, 1), ...DIFF], { kind: 'diff', k: 'fs', pre: sortPixels });
 gl('melt', 'Стичане', [P('amt', 'Стичане', 0, 100, 35), P('band', 'Ширина на струята', 1, 40, 4), PH, ...DIFF], { kind: 'diff', k: 'burkes', anim: 1,
@@ -211,6 +211,7 @@ function dither(d, w, h, o) {
   const n = w * h, idx = new Uint8Array(n), noise = (o.noise || 0) / 100;
   const nz = (x, y) => noise ? (hash(x, y, c.seed + 99 + c.frame) - .5) * noise : 0;
 
+  if (a.run) return a.run(d, w, h, o, p, c, nz);
   if (a.kind === 'cmyk') {
     const f = [15, 75, 0, 45].map((g, i) => field({ id: 'cmyk', eq: 1, T: ALGO.dots.T }, { cell: p.cell, angle: g + p.rotc }, c, i));
     for (let i = 0; i < n; i++) {
@@ -352,6 +353,6 @@ function extract(d, n) {
   return out.length > 1 ? out : [out[0], luma(...hexToRgb(out[0])) > 127 ? '#000000' : '#ffffff'];
 }
 
-G.Zarno = { ALGOS: A, ALGO, KERN, P, clamp, fract, hash, luma, hexToRgb, rgbToHex, dither, expand, trace, toSVG, extract };
+G.NB = { ALGOS: A, ALGO, KERN, P, clamp, fract, hash, luma, toLin, hexToRgb, rgbToHex, dither, expand, trace, toSVG, extract };
 });
-globalThis.ZarnoParts.at(-1)(globalThis);
+globalThis.PARTS.at(-1)(globalThis);

@@ -1,15 +1,15 @@
 /* Разширен режим: всички параметри, подредени в раздели */
 'use strict';
 (() => {
-const Z = globalThis.Zarno, A = Z.app, { ALGOS, ALGO, FX } = Z, { el, slider, field, pick, opt, change } = A;
+const Z = globalThis.NB, A = Z.app, { ALGOS, ALGO, FX } = Z, { el, slider, field, pick, opt, change } = A;
 let tab = 'Растер', count = 4;
 const line = (...c) => el('div', { className: 'line' }, ...c), note = t => el('p', { className: 'note' }, t);
 const TABS = {
   'Растер'() {
     const S = A.S, a = ALGO[S.algo], groups = [...new Set(ALGOS.map(x => x.g))], go = id => change(s => { s.algo = id; s.preset = ''; }), step = d => go(ALGOS[(ALGOS.indexOf(a) + d + ALGOS.length) % ALGOS.length].id);
-    return [line(pick('Готов стил', [opt('', 'Готов стил…'), ...Object.keys(A.PRESETS).map(k => opt(k, k))], '', n => n && change(() => A.S = A.presetState(n, A.S)))),
+    return [line(pick('Готов стил', [opt('', 'Готов стил…'), ...A.CATS.map(c => el('optgroup', { label: c }, ...(c === 'Моите' ? A.userPresets().map(p => opt('u:' + p.name, p.name)) : Object.keys(A.PRESETS).filter(k => A.PRESETS[k].cat === c).map(k => opt(k, k)))))], '', n => n && change(() => A.S = A.presetState(n, A.S))), el('button', { textContent: '+ Пресет', title: 'Запази сегашния вид като пресет', onclick: A.openPreset })),
       line(pick('Алгоритъм', groups.map(g => el('optgroup', { label: g }, ...ALGOS.filter(x => x.g === g).map(x => opt(x.id, x.n)))), S.algo, go), el('button', { textContent: '‹', 'aria-label': 'Предишен алгоритъм', onclick: () => step(-1) }), el('button', { textContent: '›', 'aria-label': 'Следващ алгоритъм', onclick: () => step(1) })),
-      field('Размер на пиксела', 'scale', 1, 32), ...a.params.map(p => slider(p, `a.${a.id}.${p.id}`))];
+      field('Размер на пиксела', 'scale', 1, 32), ...(a.text ? [A.textField()] : []), ...a.params.map(p => slider(p, `a.${a.id}.${p.id}`))];
   },
   'Цвят'() {
     const S = A.S, own = ALGO[S.algo].ownPalette, name = Object.keys(A.PALS).find(k => A.PALS[k].join() === S.palette.join()) || '';

@@ -1,7 +1,7 @@
-/* Зърно — ефекти след дитъринга. f(d, W, H, p, c): c.k = мащаб спрямо изхода, c.t = 0..1 от цикъла */
-(globalThis.ZarnoParts ??= []).push(function (G) {
+/* NIPPLE BOY — ефекти след дитъринга. f(d, W, H, p, c): c.k = мащаб спрямо изхода, c.t = 0..1 от цикъла */
+(globalThis.PARTS ??= []).push(function (G) {
 'use strict';
-const { P, clamp, hash, luma } = G.Zarno, TAU = Math.PI * 2;
+const { P, clamp, hash, luma } = G.NB, TAU = Math.PI * 2;
 const sample = (d, W, H, f) => { const s = new Uint32Array(d.buffer.slice(0)), o = new Uint32Array(d.buffer); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o[y * W + x] = s[clamp(Math.round(f[1](x, y)), 0, H - 1) * W + clamp(Math.round(f[0](x, y)), 0, W - 1)]; };
 function blur(a, w, h, r) {
   const t = new Float32Array(a.length);
@@ -34,6 +34,6 @@ const FX = {
   grain: { n: 'Зърно', params: [P('amt', 'Сила', 0, 100, 18), P('size', 'Едрина', 1, 12, 2), { ...FL, def: 12 }], f(d, W, H, p, c) { const z = frame(p, c), s = Math.max(1, p.size * c.k); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, q = (hash(Math.floor(x / s), Math.floor(y / s), z) - .5) * p.amt * 2.55; d[i] += q; d[i + 1] += q; d[i + 2] += q; } } },
   vign: { n: 'Винетка', params: [P('amt', 'Сила', 0, 100, 45), P('size', 'Чист център', 0, 100, 45)], f(d, W, H, p) { const s = p.size / 100; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = Math.hypot(x / W - .5, y / H - .5) * 1.414, v = clamp((r - s) / (1.001 - s), 0, 1), m = 1 - p.amt / 100 * v * v * (3 - 2 * v), i = (y * W + x) * 4; d[i] *= m; d[i + 1] *= m; d[i + 2] *= m; } } },
 };
-G.Zarno.FX = FX;
+G.NB.FX = FX;
 });
-globalThis.ZarnoParts.at(-1)(globalThis);
+globalThis.PARTS.at(-1)(globalThis);

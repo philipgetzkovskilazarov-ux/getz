@@ -1,9 +1,13 @@
 /* Отваряне на изображения и видео, проекти, палитри */
 'use strict';
 (() => {
-const Z = globalThis.Zarno, A = Z.app, { el } = A;
-A.save = (blob, name) => { const a = el('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
-A.stem = () => (A.src.name || 'зърно').replace(/\.[^.]+$/, '');
+const Z = globalThis.NB, A = Z.app, { el } = A;
+/* В програмата: системен прозорец за запис. В браузър: изтегляне. Връща дали файлът е записан. */
+A.save = async (blob, name) => {
+  if (globalThis.desktop) { const r = await desktop.save(name, await blob.arrayBuffer()); if (r.error) throw Error(r.error); A.lastPath = r.path || ''; return !!r.path; }
+  const a = el('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
+};
+A.stem = () => (A.src.name || 'nipple-boy').replace(/\.[^.]+$/, '');
 async function openMedia(blob, name) {
   const kind = blob.type.startsWith('video') || /\.(mp4|mov|webm|m4v)$/i.test(name) ? 'video' : 'image', url = URL.createObjectURL(blob);
   try {
@@ -23,22 +27,22 @@ async function openMedia(blob, name) {
   } catch { URL.revokeObjectURL(url); A.toast('Браузърът не може да отвори този файл. Опитайте PNG, JPG, WebP или MP4 (H.264).'); return false; }
 }
 A.take = async f => {
-  if (!f || A.busy) return; if (/\.(zarno|json)$/i.test(f.name)) return loadProject(f);
-  if (await openMedia(f, f.name)) { const n = A.S.preset; if (n && typeof A.PRESETS[n].palette === 'number') A.S.palette = Z.extract(A.sample(72), A.PRESETS[n].palette); A.commit(); A.emit('media'); A.emit('rebuild'); A.seek(0); }
+  if (!f || A.busy) return; if (/\.nbpresets$/i.test(f.name)) return A.importPresets(f); if (/\.(nboy|zarno|json)$/i.test(f.name)) return loadProject(f);
+  if (await openMedia(f, f.name)) { const n = A.S.preset; if (typeof A.PRESETS[n]?.palette === 'number') A.S.palette = Z.extract(A.sample(72), A.PRESETS[n].palette); A.commit(); A.emit('media'); A.emit('rebuild'); A.seek(0); }
 };
 A.saveProject = async () => {
-  const { src, S } = A, o = { app: 'zarno', state: S, media: null, name: src.name, kind: src.kind };
+  const { src, S } = A, o = { app: 'nipple-boy', state: S, media: null, name: src.name, kind: src.kind };
   if (src.kind === 'image') { const b = src.blob || await new Promise(ok => src.el.toBlob(ok)); o.media = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); }); }
-  A.save(new Blob([JSON.stringify(o)], { type: 'application/json' }), A.stem() + '.zarno');
+  try { if (!await A.save(new Blob([JSON.stringify(o)], { type: 'application/json' }), A.stem() + '.nboy')) return; } catch (e) { return A.toast('Проектът не е запазен: ' + e.message); }
   A.toast(src.kind === 'video' ? 'Настройките са запазени. Видеото не е вътре: отворете го първо, после заредете проекта.' : 'Проектът е запазен заедно с изображението.');
 };
 async function loadProject(f) {
   try {
-    const o = JSON.parse(await f.text()); if (o.app !== 'zarno') throw 0; const s = A.cleanState(o.state);
+    const o = JSON.parse(await f.text()); if (o.app !== 'nipple-boy' && o.app !== 'zarno') throw 0; const s = A.cleanState(o.state);
     if (typeof o.media === 'string' && o.media.startsWith('data:image/')) { const [h, b] = o.media.split(','), bin = Uint8Array.from(atob(b), c => c.charCodeAt(0)); if (!await openMedia(new Blob([bin], { type: h.slice(5).split(';')[0] }), String(o.name || 'проект'))) return; }
     A.play(false); A.S = A.fitTime(s, A.maxDur()); A.T = 0; A.commit(); A.emit('media'); A.emit('rebuild'); A.seek(0);
     if (o.kind === 'video' && A.src.kind !== 'video') A.toast('Проектът е за видео „' + o.name + '“. Отворете първо него, после проекта.');
-  } catch { A.toast('Файлът не е валиден проект на Зърно.'); }
+  } catch { A.toast('Файлът не е валиден проект.'); }
 }
 A.extractPalette = n => A.change(S => { S.palette = Z.extract(A.sample(72), n); S.mode = 'rgb'; });
 A.savePalette = () => A.save(new Blob([A.S.palette.map(c => c.slice(1)).join('\n') + '\n'], { type: 'text/plain' }), 'палитра.hex');

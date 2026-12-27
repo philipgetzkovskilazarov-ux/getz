@@ -1,7 +1,7 @@
-/* Зърно — един кадър от край до край. Върви еднакво в страницата, във фонова нишка и в тестовете. */
-(globalThis.ZarnoParts ??= []).push(function (G) {
+/* NIPPLE BOY — един кадър от край до край. Върви еднакво в страницата, във фонова нишка и в тестовете. */
+(globalThis.PARTS ??= []).push(function (G) {
 'use strict';
-const Z = G.Zarno;
+const Z = G.NB;
 /* job: { data, gw, gh, opt, cell, fx: [{ type, p, c }], index } */
 Z.runJob = job => {
   const r = Z.dither(job.data, job.gw, job.gh, job.opt);
@@ -11,4 +11,4 @@ Z.runJob = job => {
   return { d, W, H };
 };
 });
-globalThis.ZarnoParts.at(-1)(globalThis);
+globalThis.PARTS.at(-1)(globalThis);
