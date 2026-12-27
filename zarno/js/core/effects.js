@@ -1,5 +1,5 @@
 /* Зърно — ефекти след дитъринга. f(d, W, H, p, c): c.k = мащаб спрямо изхода, c.t = 0..1 от цикъла */
-(function (G) {
+(globalThis.ZarnoParts ??= []).push(function (G) {
 'use strict';
 const { P, clamp, hash, luma } = G.Zarno, TAU = Math.PI * 2;
 const sample = (d, W, H, f) => { const s = new Uint32Array(d.buffer.slice(0)), o = new Uint32Array(d.buffer); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o[y * W + x] = s[clamp(Math.round(f[1](x, y)), 0, H - 1) * W + clamp(Math.round(f[0](x, y)), 0, W - 1)]; };
@@ -35,4 +35,5 @@ const FX = {
   vign: { n: 'Винетка', params: [P('amt', 'Сила', 0, 100, 45), P('size', 'Чист център', 0, 100, 45)], f(d, W, H, p) { const s = p.size / 100; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = Math.hypot(x / W - .5, y / H - .5) * 1.414, v = clamp((r - s) / (1.001 - s), 0, 1), m = 1 - p.amt / 100 * v * v * (3 - 2 * v), i = (y * W + x) * 4; d[i] *= m; d[i + 1] *= m; d[i + 2] *= m; } } },
 };
 G.Zarno.FX = FX;
-})(globalThis);
+});
+globalThis.ZarnoParts.at(-1)(globalThis);

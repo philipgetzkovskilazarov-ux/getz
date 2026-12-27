@@ -1,5 +1,5 @@
 /* Зърно — ядро. Чисти функции без DOM: един и същ вход дава един и същ кадър. */
-(function (G) {
+(globalThis.ZarnoParts ??= []).push(function (G) {
 'use strict';
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -326,7 +326,7 @@ function trace(idx, w, h, c) {
 }
 function toSVG(r, w, h, cell, blackOnly) {
   let body = '';
-  if (blackOnly) { let m = 0; r.pal.forEach((c, i) => { if (luma(...c) < luma(...r.pal[m])) m = i; }); body = `<path fill="#000" d="${trace(r.idx, w, h, m)}"/>`; }
+  if (blackOnly) { let m = -1; r.pal.forEach((c, i) => { if ((m < 0 || luma(...c) < luma(...r.pal[m])) && r.idx.includes(i)) m = i; }); body = `<path fill="#000" d="${trace(r.idx, w, h, m)}"/>`; }
   else r.pal.forEach((c, i) => { const d = trace(r.idx, w, h, i); if (d) body += `<path fill="${rgbToHex(c)}" d="${d}"/>\n`; });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w * cell}" height="${h * cell}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" fill-rule="evenodd">\n${body}</svg>`;
 }
@@ -353,4 +353,5 @@ function extract(d, n) {
 }
 
 G.Zarno = { ALGOS: A, ALGO, KERN, P, clamp, fract, hash, luma, hexToRgb, rgbToHex, dither, expand, trace, toSVG, extract };
-})(globalThis);
+});
+globalThis.ZarnoParts.at(-1)(globalThis);

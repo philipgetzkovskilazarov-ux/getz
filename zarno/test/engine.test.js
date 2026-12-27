@@ -1,6 +1,6 @@
 /* node --test test/engine.test.js */
 const test = require('node:test'), assert = require('node:assert');
-require('../js/engine.js'); require('../js/effects.js');
+require('../js/core/engine.js'); require('../js/core/effects.js');
 const Z = globalThis.Zarno, W = 96, H = 64;
 const img = f => { const d = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d.set([...f(x, y), 255], (y * W + x) * 4); return d; };
 const grad = () => img((x, y) => [x * 2.6, y * 4, 128]);
@@ -33,3 +33,4 @@ test('SVG контурите покриват точно клетките', () =
 test('прозрачността се запазва', () => { const d = grad(); d[3] = 0; const r = run(Z.ALGO.fs, d); assert.equal(r.idx[0], 255); assert.equal(Z.expand(r, W, H, 2)[3], 0); });
 test('ефектите са повторяеми и без NaN', () => { for (const [k, fx] of Object.entries(Z.FX)) { const p = defs(fx), c = { k: .5, t: .3, sec: .9, seed: 1 }, a = grad(), b = grad(); fx.f(a, W, H, p, c); fx.f(b, W, H, p, c); assert.deepEqual(a, b, k); assert.notDeepEqual(a, grad(), k); } });
 test('извличане на палитра', () => assert.deepEqual(Z.extract(img(x => x < 48 ? [255,0,0] : [0,0,255]), 4).sort(), ['#0000ff', '#ff0000']));
+test('черният SVG не е празен, когато най-тъмният цвят липсва', () => { const r = run(Z.ALGO.fs, img(() => [255, 255, 255])); assert.match(Z.toSVG(r, W, H, 1, true), /d="M/); });

@@ -8,28 +8,28 @@
 </head>
 <body>
 <header>
-  <h1><canvas id="logo" width="116" height="26" role="img" aria-label="Зърно"></canvas></h1>
-  <button id="open" class="main">Отвори файл</button>
-  <button id="loadP">Зареди проект</button>
-  <button id="saveP">Запази проект</button>
-  <span class="gap"></span>
+  <h1><canvas id="logo" width="118" height="30" role="img" aria-label="Зърно"></canvas></h1>
+  <button id="open" class="main">Отвори снимка или видео</button>
   <button id="undo" title="Ctrl+Z">Отмени</button>
   <button id="redo" title="Ctrl+Shift+Z">Върни</button>
-  <button id="export" class="main">Експорт</button>
+  <span class="gap"></span>
+  <span class="adv"><button id="loadP">Зареди проект</button> <button id="saveP">Запази проект</button> <button id="export">Експорт</button></span>
+  <div class="seg" role="group" aria-label="Режим"><button id="m-basic">Основен</button><button id="m-advanced">Разширен</button></div>
   <input type="file" id="file" accept="image/*,video/*" hidden>
   <input type="file" id="pfile" accept=".json,.zarno" hidden>
 </header>
 <main>
-  <section id="work">
-    <div id="stage"><canvas id="view"></canvas></div>
+  <section id="work" aria-label="Преглед">
+    <div id="stage"><canvas id="view" role="img" aria-label="Преглед на резултата"></canvas></div>
     <div id="bar">
-      <button id="zfit" aria-pressed="true">Побери</button><button id="z1" aria-pressed="false">100%</button><button id="z2" aria-pressed="false">200%</button>
+      <button id="play" class="main">Пусни</button><output id="clock"></output>
+      <span class="gap"></span>
+      <output id="info"></output>
       <button id="orig">Задръж за оригинал</button>
-      <span class="gap"></span><output id="info"></output>
+      <div class="seg" role="group" aria-label="Мащаб"><button id="zfit" aria-pressed="true">Цял</button><button id="z1" aria-pressed="false">100%</button><button id="z2" aria-pressed="false">200%</button></div>
     </div>
-    <div id="time">
+    <div id="time" class="adv">
       <div id="transport">
-        <button id="play" class="main" title="Интервал">Пусни</button><output id="clock"></output>
         <label>Секунди <input id="dur" type="number" min="0.2" max="600" step="0.1"></label>
         <label>Кадри/сек <input id="fps" type="number" min="1" max="60" step="1"></label>
         <span class="gap"></span>
@@ -38,12 +38,12 @@
       <div id="lanes"><div id="ruler"></div><div id="rows"></div><div id="head"></div></div>
     </div>
   </section>
-  <aside id="panel"></aside>
+  <aside id="panel" aria-label="Настройки"></aside>
 </main>
 <div id="drop" hidden>Пуснете файла тук</div>
 <div id="toast" role="status" hidden></div>
 <dialog id="exp">
-  <h2>Експорт</h2>
+  <h2>Запазване</h2>
   <div id="expopts">
     <h3>Текущ кадър</h3>
     <div class="grid"><button data-x="png">PNG</button><button data-x="jpg">JPG</button><button data-x="svg">SVG, всички цветове</button><button data-x="svgk">SVG, само най-тъмният цвят в черно</button></div>
@@ -56,8 +56,17 @@
   <div id="exprun" hidden><progress id="prog" max="1" value="0"></progress><p id="progt"></p><button id="xcancel">Спри</button></div>
 </dialog>
 <script src="vendor/mp4-muxer.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/effects.js"></script>
-<script src="js/app.js"></script>
+<script src="js/core/engine.js"></script>
+<script src="js/core/effects.js"></script>
+<script src="js/core/pipeline.js"></script>
+<script src="js/app/state.js"></script>
+<script src="js/app/ui.js"></script>
+<script src="js/app/render.js"></script>
+<script src="js/app/timeline.js"></script>
+<script src="js/app/files.js"></script>
+<script src="js/app/export.js"></script>
+<script src="js/app/panel-basic.js"></script>
+<script src="js/app/panel-advanced.js"></script>
+<script src="js/app/main.js"></script>
 </body>
 </html>
