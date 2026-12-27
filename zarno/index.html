@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Зърно: дитъринг за изображения и видео</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><canvas id="logo" width="116" height="26" role="img" aria-label="Зърно"></canvas></h1>
+  <button id="open" class="main">Отвори файл</button>
+  <button id="loadP">Зареди проект</button>
+  <button id="saveP">Запази проект</button>
+  <span class="gap"></span>
+  <button id="undo" title="Ctrl+Z">Отмени</button>
+  <button id="redo" title="Ctrl+Shift+Z">Върни</button>
+  <button id="export" class="main">Експорт</button>
+  <input type="file" id="file" accept="image/*,video/*" hidden>
+  <input type="file" id="pfile" accept=".json,.zarno" hidden>
+</header>
+<main>
+  <section id="work">
+    <div id="stage"><canvas id="view"></canvas></div>
+    <div id="bar">
+      <button id="zfit" aria-pressed="true">Побери</button><button id="z1" aria-pressed="false">100%</button><button id="z2" aria-pressed="false">200%</button>
+      <button id="orig">Задръж за оригинал</button>
+      <span class="gap"></span><output id="info"></output>
+    </div>
+    <div id="time">
+      <div id="transport">
+        <button id="play" class="main" title="Интервал">Пусни</button><output id="clock"></output>
+        <label>Секунди <input id="dur" type="number" min="0.2" max="600" step="0.1"></label>
+        <label>Кадри/сек <input id="fps" type="number" min="1" max="60" step="1"></label>
+        <span class="gap"></span>
+        <span id="keytools" hidden><label>Преход <select id="ease"><option value="lin">равномерен</option><option value="io">плавен</option><option value="hold">рязък</option></select></label> <button id="delkey">Изтрий кадъра</button></span>
+      </div>
+      <div id="lanes"><div id="ruler"></div><div id="rows"></div><div id="head"></div></div>
+    </div>
+  </section>
+  <aside id="panel"></aside>
+</main>
+<div id="drop" hidden>Пуснете файла тук</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="exp">
+  <h2>Експорт</h2>
+  <div id="expopts">
+    <h3>Текущ кадър</h3>
+    <div class="grid"><button data-x="png">PNG</button><button data-x="jpg">JPG</button><button data-x="svg">SVG, всички цветове</button><button data-x="svgk">SVG, само най-тъмният цвят в черно</button></div>
+    <p class="note">SVG съдържа чистия растер, без наслагваните ефекти.</p>
+    <h3>Анимация</h3>
+    <div class="grid"><button data-x="mp4">MP4 видео</button><button data-x="seq">PNG поредица (ZIP)</button></div>
+    <p class="note">Видеото се изнася без звук.</p>
+    <button id="xclose">Затвори</button>
+  </div>
+  <div id="exprun" hidden><progress id="prog" max="1" value="0"></progress><p id="progt"></p><button id="xcancel">Спри</button></div>
+</dialog>
+<script src="vendor/mp4-muxer.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
